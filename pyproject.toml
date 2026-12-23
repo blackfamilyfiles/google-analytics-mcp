@@ -14,6 +14,7 @@ dependencies = [
     "mcp>=2.3.0,<3",
     "google-adk>=2.11.0",
     "httpx>=0.28.1",
+    "cryptography>=42",
 ]
 keywords = ["google analytics", "analytics", "mcp", "ga4"]
 classifiers = [

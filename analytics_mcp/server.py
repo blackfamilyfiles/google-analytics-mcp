@@ -189,11 +189,19 @@ def build_http_app(args: argparse.Namespace):
         )
         url_host = _format_url_host(default_host)
         issuer_url = explicit_issuer_url or f"http://{url_host}:{args.port}"
+        # Seal OAuth state into tokens so sign-ins survive restarts. The key
+        # comes from ANALYTICS_MCP_TOKEN_SECRET, or else from the Google client
+        # secret (rotating either one signs everyone out).
+        token_secret = (
+            os.environ.get("ANALYTICS_MCP_TOKEN_SECRET", "").strip()
+            or client_secret
+        )
         oauth_provider = GoogleOAuthProvider(
             google_client_id=client_id,
             google_client_secret=client_secret,
             issuer_url=issuer_url,
             allow_write=args.allow_write,
+            token_secret=token_secret,
         )
         auth_settings, token_verifier, custom_routes = build_oauth_components(
             oauth_provider

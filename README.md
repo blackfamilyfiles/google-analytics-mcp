@@ -224,9 +224,14 @@ pipx run analytics-mcp \
     --transport http --stateless-http --oauth --host 0.0.0.0 --port 8080
   ```
 
-  Note: The built-in `--oauth` provider stores dynamic client registrations,
-  pending authorization state, and refresh tokens in process memory (run as a
-  single instance or with sticky sessions; restarts require re-authentication).
+  Note: When started from the CLI, the built-in `--oauth` provider keeps no
+  server-side state. Client registrations, pending authorizations,
+  authorization codes, and access/refresh tokens are sealed into encrypted
+  strings (keyed from `ANALYTICS_MCP_TOKEN_SECRET`, or the Google client
+  secret if that is unset), so sign-ins survive restarts, scale-to-zero, and
+  multiple instances. Issued access tokens last 7 days and refresh tokens a
+  year; the server refreshes the underlying Google access token as needed.
+  Rotating the secret signs everyone out.
 
 ### Deploy with Docker & Google Cloud Run 🐳
 
@@ -244,6 +249,7 @@ variables:
 | `ANALYTICS_MCP_ISSUER_URL` | `--issuer-url` | `http://<host>:<port>` | Public HTTPS base URL of the service when OAuth is enabled. |
 | `GOOGLE_OAUTH_CLIENT_ID` | — | — | Google OAuth 2.0 Web Client ID (required when OAuth is enabled). |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | — | — | Google OAuth 2.0 Web Client Secret (inject via Secret Manager in production). |
+| `ANALYTICS_MCP_TOKEN_SECRET` | — | Google client secret | Key material for sealing OAuth tokens and registrations. Optional. |
 
 - **Stateless HTTP mode on Cloud Run** (for upstream agents like Google ADK that
   forward per-user Bearer tokens):
